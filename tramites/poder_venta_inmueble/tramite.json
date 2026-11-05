@@ -1,0 +1,14 @@
+{
+  "nombre": "Poder especial para venta de inmueble",
+  "papeles": [
+    {"id": "poderdante", "titulo": "Poderdante (quien vende)", "rol": ["PODERDANTE", "PODERDANTE", "PODERDANTES", "PODERDANTES"], "min": 1, "max": 1, "pide": ["estado_civil"]},
+    {"id": "apoderado", "titulo": "Apoderado", "rol": ["APODERADO", "APODERADA", "APODERADOS", "APODERADAS"], "min": 1, "max": 1, "firma": "ACEPTO EL PODER"}
+  ],
+  "inmuebles": {"min": 1, "max": 10, "campos": ["direccion", "descripcion", "matricula", "oficina_registro", "ficha_catastral"]},
+  "campos": [
+    {"id": "relacion_apoderado", "etiqueta": "Parentesco o relación con el apoderado", "tipo": "texto", "opcional": true, "ayuda": "Ej: mi hermano. Déjelo vacío si no aplica."},
+    {"id": "afectado_vivienda", "etiqueta": "El inmueble está afectado a vivienda familiar", "tipo": "si_no", "ayuda": "Revíselo en el certificado de tradición. Si está afectado, el documento sale con una parte por completar."},
+    {"id": "autocontrato", "etiqueta": "El apoderado puede venderse a sí mismo (autocontrato)", "tipo": "si_no"},
+    {"id": "copropiedad", "etiqueta": "Nombre de la copropiedad", "tipo": "texto", "opcional": true, "ayuda": "Solo si es propiedad horizontal (agrega la manifestación de la Ley 675). Ej: CONJUNTO TORRE VERDE PARQUE RESIDENCIAL PROPIEDAD HORIZONTAL"}
+  ]
+}

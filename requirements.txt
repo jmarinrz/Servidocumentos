@@ -1,0 +1,5 @@
+streamlit==1.66.1
+docxtpl==0.20.2
+python-docx==1.2.0
+anthropic==2.3.0
+pillow==13.0.0

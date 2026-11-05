@@ -1,0 +1,32 @@
+{
+  "nombre": "Promesa de compraventa de inmueble",
+  "papeles": [
+    {"id": "vendedor", "titulo": "Promitente vendedor", "rol": ["PROMITENTE VENDEDOR", "PROMITENTE VENDEDORA", "PROMITENTES VENDEDORES", "PROMITENTES VENDEDORAS"], "min": 1, "max": 1},
+    {"id": "comprador", "titulo": "Promitente comprador", "rol": ["PROMITENTE COMPRADOR", "PROMITENTE COMPRADORA", "PROMITENTES COMPRADORES", "PROMITENTES COMPRADORAS"], "min": 1, "max": 1, "pide": ["domicilio"]}
+  ],
+  "inmuebles": {"min": 1, "max": 1, "campos": ["direccion", "descripcion", "linderos", "matricula", "oficina_registro", "ficha_catastral", "tradicion"]},
+  "campos": [
+    {"id": "municipio", "etiqueta": "Municipio del inmueble", "tipo": "texto", "ayuda": "Ej: Caicedonia Valle"},
+    {"id": "precio", "etiqueta": "Precio de venta", "tipo": "dinero"},
+    {
+      "id": "forma_pago", "etiqueta": "Forma de pago", "tipo": "redaccion",
+      "instruccion": "Continuación de la cláusula CUARTA (FORMA DE PAGO) de una promesa de compraventa de inmueble. El texto va justo después de 'El costo del inmueble prometido en venta es la suma de [precio],' así que debe empezar con 'dinero que' y terminar en punto. Debe decir cómo, cuándo y a quién se paga.",
+      "ejemplos": [
+        "dinero que LA PROMITENTE COMPRADORA pagará con un cheque de gerencia de la entidad financiera BANCO DE BOGOTÁ número 000123 a nombre del esposo de LA PROMITENTE VENDEDORA, señor CARLOS ANDRÉS PÉREZ GÓMEZ, el día de hoy [[fecha:2026-10-15]].",
+        "dinero que EL PROMITENTE COMPRADOR pagará así: a) La suma de [[$20000000]] el día de la firma del presente contrato, que LA PROMITENTE VENDEDORA declara recibida a entera satisfacción; b) El saldo, es decir la suma de [[$45000000]], el día [[fecha:2026-12-15]], con el producto de un crédito hipotecario aprobado por el BANCO DAVIVIENDA, que será desembolsado directamente a LA PROMITENTE VENDEDORA una vez registrada la escritura pública de compraventa."
+      ]
+    },
+    {"id": "fecha_entrega", "etiqueta": "Fecha de entrega del inmueble", "tipo": "fecha"},
+    {"id": "fecha_escritura", "etiqueta": "Fecha de la escritura", "tipo": "fecha"},
+    {"id": "notaria", "etiqueta": "Notaría", "tipo": "texto", "defecto": "Notaría Única de Caicedonia Valle"},
+    {"id": "hora_escritura", "etiqueta": "Hora de la escritura", "tipo": "texto", "ayuda": "Ej: 9:15 a.m."},
+    {"id": "gastos", "etiqueta": "Gastos de escritura y registro", "tipo": "opcion", "opciones": {
+      "ley": "Lo de ley: retención en la fuente quien vende, escritura 50/50, registro quien compra",
+      "comprador": "Retención en la fuente quien vende; escritura y registro 100% quien compra",
+      "otro": "Otro acuerdo (escribirlo)"
+    }},
+    {"id": "gastos_otro", "etiqueta": "Cómo se reparten los gastos (texto que irá en el documento)", "tipo": "texto_largo", "si": {"gastos": "otro"}},
+    {"id": "clausula_penal", "etiqueta": "Valor de la cláusula penal (multa)", "tipo": "dinero", "opcional": true, "defecto_porcentaje": {"campo": "precio", "porcentaje": 10}},
+    {"id": "fecha_firma", "etiqueta": "Fecha de firma", "tipo": "fecha"}
+  ]
+}

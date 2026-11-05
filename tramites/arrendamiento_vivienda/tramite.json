@@ -1,0 +1,23 @@
+{
+  "nombre": "Contrato de arrendamiento de vivienda",
+  "papeles": [
+    {"id": "arrendador", "titulo": "Arrendador", "rol": ["ARRENDADOR", "ARRENDADORA", "ARRENDADORES", "ARRENDADORAS"], "min": 1, "max": 1, "pide": ["domicilio"]},
+    {"id": "arrendatario", "titulo": "Arrendatario", "rol": ["ARRENDATARIO", "ARRENDATARIA", "ARRENDATARIOS", "ARRENDATARIAS"], "min": 1, "max": 1, "pide": ["domicilio"]},
+    {"id": "coarrendatario", "titulo": "Coarrendatario (fiador)", "rol": ["COARRENDATARIO", "COARRENDATARIA", "COARRENDATARIOS", "COARRENDATARIAS"], "min": 0, "max": 3}
+  ],
+  "campos": [
+    {"id": "tipo_inmueble", "etiqueta": "Tipo de inmueble", "tipo": "opcion", "opciones": ["UNA CASA DE HABITACIÓN", "UNA CASA URBANA", "UN APARTAMENTO", "UN APARTAESTUDIO", "UNA HABITACIÓN"]},
+    {"id": "direccion_inmueble", "etiqueta": "Dirección del inmueble", "tipo": "texto", "ayuda": "Como debe quedar en el contrato. Ej: CALLE 49 # 56-65, TORRE 3, APARTAMENTO 308, CONDOMINIO CAMPESTRE ..."},
+    {"id": "ciudad", "etiqueta": "Ciudad del inmueble", "tipo": "texto", "ayuda": "Ej: Caicedonia Valle"},
+    {"id": "canon", "etiqueta": "Canon mensual", "tipo": "dinero"},
+    {"id": "incluye_administracion", "etiqueta": "El canon incluye la administración", "tipo": "si_no"},
+    {"id": "dias_pago", "etiqueta": "Días para pagar el canon", "tipo": "texto", "defecto": "cinco (05)"},
+    {"id": "banco", "etiqueta": "Banco donde se consigna", "tipo": "texto", "opcional": true, "ayuda": "Si no se consigna en una cuenta, deje vacíos el banco y el número."},
+    {"id": "tipo_cuenta", "etiqueta": "Tipo de cuenta", "tipo": "opcion", "opciones": ["ahorros", "corriente"]},
+    {"id": "numero_cuenta", "etiqueta": "Número de cuenta", "tipo": "texto", "opcional": true},
+    {"id": "duracion", "etiqueta": "Duración", "tipo": "texto", "defecto": "UN (01) AÑO"},
+    {"id": "fecha_inicio", "etiqueta": "Fecha de inicio", "tipo": "fecha"},
+    {"id": "deposito", "etiqueta": "Depósito", "tipo": "dinero", "opcional": true, "ayuda": "Déjelo en 0 si no hay depósito: la cláusula se quita sola."},
+    {"id": "fecha_firma", "etiqueta": "Fecha de firma", "tipo": "fecha"}
+  ]
+}

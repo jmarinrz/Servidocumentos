@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+# documentos generados: tienen datos de clientes, no van a GitHub
+generados/
+# archivos temporales de Word abiertos
+~$*

@@ -1,14 +1,22 @@
 {
   "nombre": "Poder especial para venta de inmueble",
   "papeles": [
-    {"id": "poderdante", "titulo": "Poderdante (quien vende)", "rol": ["PODERDANTE", "PODERDANTE", "PODERDANTES", "PODERDANTES"], "min": 1, "max": 1, "pide": ["estado_civil"]},
+    {"id": "poderdante", "titulo": "Poderdante (quien vende)", "rol": ["PODERDANTE", "PODERDANTE", "PODERDANTES", "PODERDANTES"], "min": 1, "max": 4, "pide": ["estado_civil"],
+     "ayuda": "Si el inmueble está afectado a vivienda familiar, la cancelación la firman ambos cónyuges: agréguelos a los dos."},
     {"id": "apoderado", "titulo": "Apoderado", "rol": ["APODERADO", "APODERADA", "APODERADOS", "APODERADAS"], "min": 1, "max": 1, "firma": "ACEPTO EL PODER"}
   ],
   "inmuebles": {"min": 1, "max": 10, "campos": ["direccion", "descripcion", "matricula", "oficina_registro", "ficha_catastral"]},
   "campos": [
-    {"id": "relacion_apoderado", "etiqueta": "Parentesco o relación con el apoderado", "tipo": "texto", "opcional": true, "ayuda": "Ej: mi hermano. Déjelo vacío si no aplica."},
-    {"id": "afectado_vivienda", "etiqueta": "El inmueble está afectado a vivienda familiar", "tipo": "si_no", "ayuda": "Revíselo en el certificado de tradición. Si está afectado, el documento sale con una parte por completar."},
+    {"id": "relacion_apoderado", "etiqueta": "Parentesco o relación con el apoderado", "tipo": "texto", "opcional": true, "ayuda": "Ej: mi hermano, nuestra hija. Déjelo vacío si no aplica."},
     {"id": "autocontrato", "etiqueta": "El apoderado puede venderse a sí mismo (autocontrato)", "tipo": "si_no"},
-    {"id": "copropiedad", "etiqueta": "Nombre de la copropiedad", "tipo": "texto", "opcional": true, "ayuda": "Solo si es propiedad horizontal (agrega la manifestación de la Ley 675). Ej: CONJUNTO TORRE VERDE PARQUE RESIDENCIAL PROPIEDAD HORIZONTAL"}
+    {"id": "copropiedad", "etiqueta": "Nombre de la copropiedad", "tipo": "texto", "opcional": true, "ayuda": "Solo si es propiedad horizontal (agrega la manifestación de la Ley 675). Ej: CONJUNTO RESIDENCIAL LOS PINOS PROPIEDAD HORIZONTAL"},
+    {"id": "cancelaciones", "etiqueta": "Limitaciones que se cancelan antes de la venta", "tipo": "lista", "item": "limitación", "max": 4,
+     "ayuda": "Las que el certificado de tradición muestre vigentes. Si cancela la afectación a vivienda familiar, el poder declara que se cancela en la parte inicial de la escritura.",
+     "campos": [
+       {"id": "tipo", "etiqueta": "Limitación", "tipo": "opcion", "opciones": ["AFECTACIÓN A VIVIENDA FAMILIAR", "PATRIMONIO DE FAMILIA INEMBARGABLE", "CONDICIÓN RESOLUTORIA"]},
+       {"id": "detalle", "etiqueta": "A favor de (opcional)", "tipo": "texto", "opcional": true, "ayuda": "Ej: A FAVOR DEL FOREC / a mi favor, de mi esposa NOMBRE y de mis hijas mayores de edad NOMBRES, manifestando que no tengo hijos menores de edad"},
+       {"id": "escritura", "etiqueta": "Escritura que la constituyó", "tipo": "texto", "ayuda": "Número, fecha y notaría. Ej: 123 del 15 de marzo de 2019 de la Notaría Única de Caicedonia Valle"},
+       {"id": "matricula", "etiqueta": "Matrícula inmobiliaria", "tipo": "texto"}
+     ]}
   ]
 }

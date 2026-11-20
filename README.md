@@ -41,6 +41,8 @@ Abra `tramites/<trámite>/plantilla.docx` en Word. El texto fijo se puede cambia
 | `identificad{{ p.o }}` | identificado / identificada |
 | `portador{{ p.a }}` | portador / portadora |
 | `{{ p.sr }}` / `{{ p.al_sr }}` | el señor / la señora — al señor / a la señora |
+| `se obliga{{ vendedor.n }}` | se obliga / se obligan (cuando son varias personas) |
+| `{{ poderdante.num('confiero', 'conferimos') }}` | confiero / conferimos |
 | `{{ canon }}` | UN MILLÓN TRESCIENTOS MIL PESOS MCT. ($1.300.000) |
 | `{{ fecha_firma.larga }}` | VEINTIOCHO (28) DE MARZO DE 2026 |
 | `{{ fecha_firma.a_los }}` | a los veintiocho (28) días del mes de marzo de 2026 |

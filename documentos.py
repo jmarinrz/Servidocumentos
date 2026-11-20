@@ -86,16 +86,18 @@ ESTADOS_CIVILES = {  # clave: (hombre, mujer)
     "soltero": ("soltero sin compañera permanente", "soltera sin compañero permanente"),
     "casado": ("casado con sociedad conyugal vigente", "casada con sociedad conyugal vigente"),
     "casado_liquidada": ("casado con sociedad conyugal disuelta y liquidada", "casada con sociedad conyugal disuelta y liquidada"),
-    "union": ("en unión marital de hecho", "en unión marital de hecho"),
+    "union": ("soltero con compañera permanente", "soltera con compañero permanente"),
     "divorciado": ("divorciado sin compañera permanente", "divorciada sin compañero permanente"),
     "viudo": ("viudo sin compañera permanente", "viuda sin compañero permanente"),
 }
 SIN_PAREJA = {"soltero", "divorciado", "viudo"}  # no procede afectación a vivienda familiar (Ley 258 de 1996)
+PAREJA_ENTRE_SI = {"casado": "casados con sociedad conyugal vigente entre sí", "union": "solteros compañeros permanentes entre sí"}
 
 
 class Concordancia:
     """Palabras que cambian con el género y el número. En la plantilla: {{ x.EL }}, identificad{{ x.o }},
-    portador{{ x.a }}, se llamará{{ x.n }}, quien{{ x.es }}, {{ x.g('éste', 'ésta', 'éstos', 'éstas') }}."""
+    portador{{ x.a }}, se llamará{{ x.n }}, quien{{ x.es }}, {{ x.g('éste', 'ésta', 'éstos', 'éstas') }},
+    {{ x.num('confiero', 'conferimos') }}."""
 
     def __init__(self, femenino: bool, plural: bool, rol=("", "", "", "")):
         k = 2 * plural + femenino  # 0 hombre, 1 mujer, 2 hombres o mixto, 3 mujeres
@@ -113,6 +115,9 @@ class Concordancia:
 
     def g(self, *formas):
         return formas[self._k]
+
+    def num(self, singular, plural):
+        return plural if self.plural else singular
 
 
 def persona(datos: dict, rol, firma=None) -> Concordancia:
@@ -134,6 +139,10 @@ def grupo(lista: list[dict], rol, firma=None) -> Concordancia:
     for i, p in enumerate(personas):
         p.sep = "" if i == len(personas) - 1 else " y " if i == len(personas) - 2 else ", "
     g.personas = personas
+    g.sin_pareja = all(p.sin_pareja for p in personas)
+    claves = {d.get("estado_civil") for d in lista}
+    # dos personas casadas o en unión marital entre sí (ej. esposos que compran juntos)
+    g.estado_pareja = PAREJA_ENTRE_SI.get(claves.pop(), "") if len(personas) == 2 and len(claves) == 1 else ""
     return g
 
 # ---------------------------------------------------------------- trámites
@@ -158,7 +167,8 @@ def contexto(tramite: dict, datos: dict) -> dict:
     for papel in tramite["papeles"]:
         g = grupo(datos["papeles"].get(papel["id"], []), papel["rol"], papel.get("firma"))
         ctx[papel["id"]] = g
-        firmantes += g.personas
+        if papel.get("firma") is not False:  # el cónyuge que solo se menciona no firma
+            firmantes += g.personas
     ctx["firmantes"] = firmantes
     ctx["partes"] = Concordancia(all(p.femenino for p in firmantes), True)
     inmuebles = [{k: (v or "").strip() for k, v in i.items()} for i in datos.get("inmuebles", [])]
@@ -174,6 +184,8 @@ def contexto(tramite: dict, datos: dict) -> dict:
             v = fecha(v) if v else {}
         elif c["tipo"] == "redaccion":
             v = marcadores(v or "").strip()
+        elif c["tipo"] == "lista":
+            v = [{k: (x or "").strip() for k, x in fila.items()} for fila in v or []]
         elif isinstance(v, str):
             v = v.strip()
         ctx[c["id"]] = "" if v is None else v  # Jinja escribiría "None"

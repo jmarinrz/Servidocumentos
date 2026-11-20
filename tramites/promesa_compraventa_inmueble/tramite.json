@@ -1,32 +1,36 @@
 {
   "nombre": "Promesa de compraventa de inmueble",
   "papeles": [
-    {"id": "vendedor", "titulo": "Promitente vendedor", "rol": ["PROMITENTE VENDEDOR", "PROMITENTE VENDEDORA", "PROMITENTES VENDEDORES", "PROMITENTES VENDEDORAS"], "min": 1, "max": 1},
-    {"id": "comprador", "titulo": "Promitente comprador", "rol": ["PROMITENTE COMPRADOR", "PROMITENTE COMPRADORA", "PROMITENTES COMPRADORES", "PROMITENTES COMPRADORAS"], "min": 1, "max": 1, "pide": ["domicilio"]}
+    {"id": "vendedor", "titulo": "Promitente vendedor", "rol": ["PROMITENTE VENDEDOR", "PROMITENTE VENDEDORA", "PROMITENTES VENDEDORES", "PROMITENTES VENDEDORAS"], "min": 1, "max": 4},
+    {"id": "comprador", "titulo": "Promitente comprador", "rol": ["PROMITENTE COMPRADOR", "PROMITENTE COMPRADORA", "PROMITENTES COMPRADORES", "PROMITENTES COMPRADORAS"], "min": 1, "max": 4, "pide": ["domicilio"]}
   ],
   "inmuebles": {"min": 1, "max": 1, "campos": ["direccion", "descripcion", "linderos", "matricula", "oficina_registro", "ficha_catastral", "tradicion"]},
   "campos": [
     {"id": "municipio", "etiqueta": "Municipio del inmueble", "tipo": "texto", "ayuda": "Ej: Caicedonia Valle"},
     {"id": "precio", "etiqueta": "Precio de venta", "tipo": "dinero"},
+    {"id": "credito", "etiqueta": "Parte del precio se paga con crédito hipotecario", "tipo": "si_no", "ayuda": "Agrega los parágrafos del banco, no fija cláusula penal y deja la fecha de la escritura a lo que indique el banco."},
+    {"id": "banco_credito", "etiqueta": "Banco del crédito", "tipo": "texto", "si": {"credito": true}, "ayuda": "Ej: BANCO AGRARIO DE COLOMBIA S.A."},
+    {"id": "estudio_titulos", "etiqueta": "Incluir el estudio de títulos por el abogado del banco", "tipo": "si_no", "si": {"credito": true}, "ayuda": "Cláusula de la promesa con Banco Agrario: el vendedor entrega los títulos en 5 días y el abogado del banco los revisa."},
     {
       "id": "forma_pago", "etiqueta": "Forma de pago", "tipo": "redaccion",
-      "instruccion": "Continuación de la cláusula CUARTA (FORMA DE PAGO) de una promesa de compraventa de inmueble. El texto va justo después de 'El costo del inmueble prometido en venta es la suma de [precio],' así que debe empezar con 'dinero que' y terminar en punto. Debe decir cómo, cuándo y a quién se paga.",
+      "instruccion": "Continuación de la cláusula CUARTA (FORMA DE PAGO) de una promesa de compraventa de inmueble. El texto va justo después de 'El costo del inmueble prometido en venta es la suma de [precio],' así que debe empezar con 'dinero que' y terminar en punto. Debe decir cómo, cuándo y a quién se paga. Si hay crédito hipotecario, NO escribas los parágrafos de autorización al banco ni la renuncia a la condición resolutoria: el documento ya los trae.",
       "ejemplos": [
         "dinero que LA PROMITENTE COMPRADORA pagará con un cheque de gerencia de la entidad financiera BANCO DE BOGOTÁ número 000123 a nombre del esposo de LA PROMITENTE VENDEDORA, señor CARLOS ANDRÉS PÉREZ GÓMEZ, el día de hoy [[fecha:2026-10-15]].",
-        "dinero que EL PROMITENTE COMPRADOR pagará así: a) La suma de [[$20000000]] el día de la firma del presente contrato, que LA PROMITENTE VENDEDORA declara recibida a entera satisfacción; b) El saldo, es decir la suma de [[$45000000]], el día [[fecha:2026-12-15]], con el producto de un crédito hipotecario aprobado por el BANCO DAVIVIENDA, que será desembolsado directamente a LA PROMITENTE VENDEDORA una vez registrada la escritura pública de compraventa."
+        "dinero que LA PROMITENTE COMPRADORA pagará a LA PROMITENTE VENDEDORA de la siguiente manera: A) La suma de [[$100000000]] en efectivo y de contado, dinero que será pagado el día [[fecha:2026-03-15]]; y B) El restante, es decir la suma de [[$200000000]], con el producto de un préstamo con garantía hipotecaria de primer grado, que tramitará LA PROMITENTE COMPRADORA ante BANCOLOMBIA, con el lleno de requisitos legales que exige la Entidad, que será pagado de contado por esta entidad a LA PROMITENTE VENDEDORA, el día en que se registre la escritura pública de hipoteca a favor de BANCOLOMBIA y que dicho registro sea hallado satisfactorio por la entidad bancaria; en todo caso LA PROMITENTE COMPRADORA autoriza a BANCOLOMBIA para que, con el producto del citado crédito, dicho saldo sea consignado en la cuenta de ahorros BANCOLOMBIA número 000-000000-00 a nombre de LA PROMITENTE VENDEDORA.",
+        "dinero que LOS PROMITENTES COMPRADORES pagarán así: A) La suma de [[$90000000]], equivalente al treinta por ciento (30%), producto de recursos propios ahorrados, en efectivo y de contado, que se cancelará a la firma de la escritura pública de compraventa; B) La suma de [[$210000000]], equivalente al setenta por ciento (70%), que LOS PROMITENTES COMPRADORES pagarán a LOS PROMITENTES VENDEDORES con el producto de un préstamo con garantía hipotecaria de primer grado, que tramitarán LOS PROMITENTES COMPRADORES ante el BANCO AGRARIO DE COLOMBIA S.A., con el lleno de requisitos legales que exige la Entidad, que será pagado de contado por esta entidad a LOS PROMITENTES VENDEDORES, el día en que se registre la escritura pública de hipoteca a favor del BANCO AGRARIO DE COLOMBIA S.A. y que dicho registro sea hallado satisfactorio por la entidad bancaria, en cheque de gerencia."
       ]
     },
-    {"id": "fecha_entrega", "etiqueta": "Fecha de entrega del inmueble", "tipo": "fecha"},
-    {"id": "fecha_escritura", "etiqueta": "Fecha de la escritura", "tipo": "fecha"},
+    {"id": "fecha_entrega", "etiqueta": "Fecha de entrega del inmueble", "tipo": "fecha", "si": {"credito": false}},
+    {"id": "fecha_escritura", "etiqueta": "Fecha de la escritura", "tipo": "fecha", "si": {"credito": false}},
     {"id": "notaria", "etiqueta": "Notaría", "tipo": "texto", "defecto": "Notaría Única de Caicedonia Valle"},
-    {"id": "hora_escritura", "etiqueta": "Hora de la escritura", "tipo": "texto", "ayuda": "Ej: 9:15 a.m."},
+    {"id": "hora_escritura", "etiqueta": "Hora de la escritura", "tipo": "texto", "ayuda": "Ej: 9:15 a.m.", "si": {"credito": false}},
     {"id": "gastos", "etiqueta": "Gastos de escritura y registro", "tipo": "opcion", "opciones": {
       "ley": "Lo de ley: retención en la fuente quien vende, escritura 50/50, registro quien compra",
       "comprador": "Retención en la fuente quien vende; escritura y registro 100% quien compra",
       "otro": "Otro acuerdo (escribirlo)"
     }},
     {"id": "gastos_otro", "etiqueta": "Cómo se reparten los gastos (texto que irá en el documento)", "tipo": "texto_largo", "si": {"gastos": "otro"}},
-    {"id": "clausula_penal", "etiqueta": "Valor de la cláusula penal (multa)", "tipo": "dinero", "opcional": true, "defecto_porcentaje": {"campo": "precio", "porcentaje": 10}},
+    {"id": "clausula_penal", "etiqueta": "Valor de la cláusula penal (multa)", "tipo": "dinero", "opcional": true, "defecto_porcentaje": {"campo": "precio", "porcentaje": 10}, "si": {"credito": false}},
     {"id": "fecha_firma", "etiqueta": "Fecha de firma", "tipo": "fecha"}
   ]
 }

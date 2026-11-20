@@ -1,12 +1,15 @@
 {
   "nombre": "Poder especial para compra de inmueble",
   "papeles": [
-    {"id": "poderdante", "titulo": "Poderdante (quien compra)", "rol": ["PODERDANTE", "PODERDANTE", "PODERDANTES", "PODERDANTES"], "min": 1, "max": 1, "pide": ["estado_civil"]},
+    {"id": "poderdante", "titulo": "Poderdante (quien compra)", "rol": ["PODERDANTE", "PODERDANTE", "PODERDANTES", "PODERDANTES"], "min": 1, "max": 4, "pide": ["estado_civil"]},
+    {"id": "conyuge", "titulo": "Cónyuge o compañero(a) permanente", "rol": ["CÓNYUGE", "CÓNYUGE", "CÓNYUGES", "CÓNYUGES"], "min": 0, "max": 1, "firma": false,
+     "ayuda": "Solo si quien compra es casado(a) o tiene compañero(a) permanente y compra solo: el poder declara su nombre y el deseo de afectar a vivienda familiar. No firma."},
     {"id": "apoderado", "titulo": "Apoderado", "rol": ["APODERADO", "APODERADA", "APODERADOS", "APODERADAS"], "min": 1, "max": 1, "firma": "ACEPTO EL PODER"}
   ],
   "inmuebles": {"min": 1, "max": 10, "campos": ["direccion", "descripcion", "matricula", "oficina_registro", "ficha_catastral"]},
   "campos": [
-    {"id": "relacion_apoderado", "etiqueta": "Parentesco o relación con el apoderado", "tipo": "texto", "opcional": true, "ayuda": "Ej: mi hermano. Déjelo vacío si no aplica."},
-    {"id": "copropiedad", "etiqueta": "Nombre de la copropiedad", "tipo": "texto", "opcional": true, "ayuda": "Solo si es propiedad horizontal (agrega la manifestación de la Ley 675). Ej: EDIFICIO TORRES DEL SURCO"}
+    {"id": "lote", "etiqueta": "Lo que se compra es un lote de terreno (sin vivienda)", "tipo": "si_no", "ayuda": "En ese caso no procede la afectación a vivienda familiar, sin importar el estado civil."},
+    {"id": "relacion_apoderado", "etiqueta": "Parentesco o relación con el apoderado", "tipo": "texto", "opcional": true, "ayuda": "Ej: mi hermano, nuestra hija. Déjelo vacío si no aplica."},
+    {"id": "copropiedad", "etiqueta": "Nombre de la copropiedad", "tipo": "texto", "opcional": true, "ayuda": "Solo si es propiedad horizontal (agrega la manifestación de la Ley 675). Ej: EDIFICIO LOS ALMENDROS"}
   ]
 }

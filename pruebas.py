@@ -145,22 +145,56 @@ assert "EL PROMITENTE VENDEDOR se obliga a vender a LA PROMITENTE COMPRADORA y �
 assert "LOS PROMITENTES CONTRATANTES" in t and "OCHENTA MILLONES DE PESOS MCT. ($80.000.000), dinero que" in t
 assert "pagará el día TRES (3) DE NOVIEMBRE DE 2026." in t and "se hará el día de hoy VEINTIOCHO (28) DE OCTUBRE DE 2026" in t
 assert "por valor de OCHO MILLONES DE PESOS MCT. ($8.000.000)" in t, "cláusula penal en 0 = 10% del precio"
-assert "por partes iguales (50%) entre EL PROMITENTE VENDEDOR y LA PROMITENTE COMPRADORA" in t
+assert "por partes iguales, salvo la retención en la fuente que estará a cargo de EL PROMITENTE VENDEDOR." in t
+assert "Registro de la compraventa, correrán únicamente por cuenta de LA PROMITENTE COMPRADORA." in t
 PROMESA["campos"].update(gastos="otro", gastos_otro="Todos los gastos serán asumidos por LA PROMITENTE COMPRADORA.", clausula_penal=5_000_000)
 t = texto("promesa_compraventa_inmueble", PROMESA)
 assert "a las 9:00 a.m. Todos los gastos serán asumidos por LA PROMITENTE COMPRADORA." in t and "retención" not in t
 assert "por valor de CINCO MILLONES DE PESOS MCT. ($5.000.000)" in t
 
+# dos vendedores y dos compradores, con crédito hipotecario
+PROMESA["papeles"] = {"vendedor": [ANA, dict(ANA, nombre="eva prueba")], "comprador": [LUIS, ANA]}
+PROMESA["campos"].update(gastos="ley", credito=True, banco_credito="BANCO PRUEBA S.A.", estudio_titulos=True)
+t = texto("promesa_compraventa_inmueble", PROMESA)
+assert "ANA PRUEBA, mayor de edad e identificada" in t and " y EVA PRUEBA, mayor de edad" in t
+assert "quienes en adelante se denominarán LAS PROMITENTES VENDEDORAS" in t and "quienes se denominarán LOS PROMITENTES COMPRADORES" in t
+assert "LAS PROMITENTES VENDEDORAS se obligan a vender a LOS PROMITENTES COMPRADORES y éstos a su vez se obligan a comprar a aquellas" in t
+assert "que tienen y ejercen" in t and "LAS PROMITENTES VENDEDORAS adquirieron" in t and "garantizan que el inmueble que prometen" in t
+assert "Declaran LOS PROMITENTES COMPRADORES" in t and "con que cancelarán el precio pactado y asumen" in t
+assert "PARÁGRAFO PRIMERO: Las partes contratantes convienen expresa e irrevocablemente autorizar a BANCO PRUEBA S.A." in t
+assert "exigida por BANCO PRUEBA S.A. La titulación" in t and "LOS PROMITENTES COMPRADORES quedan libres" in t
+assert "se hará el día de la firma de la escritura pública de compraventa" in t and "o donde lo indique BANCO PRUEBA S.A." in t
+assert "no se fija cláusula penal" in t and "MULTA" not in t and "constitución de la hipoteca" in t
+for firma in ("PROMITENTE VENDEDORA", "PROMITENTE COMPRADOR\n"):
+    assert firma in t + "\n"
+
 PODER = {"papeles": {"poderdante": [dict(LUIS, estado_civil="soltero")], "apoderado": [ANA]},
-         "inmuebles": [INMUEBLE], "campos": {"relacion_apoderado": "", "afectado_vivienda": False, "autocontrato": False, "copropiedad": ""}}
+         "inmuebles": [INMUEBLE], "campos": {"relacion_apoderado": "", "autocontrato": False, "copropiedad": "", "cancelaciones": []}}
 t = texto("poder_venta_inmueble", PODER)
 assert "PARA LA VENTA DE UN INMUEBLE." in t and "a la señora ANA PRUEBA" in t and "MISM" not in t and "auto contratar" not in t
-assert "declaro que el inmueble arriba descrito no se encuentra afectado" in t and "675" not in t and not doc.pendientes(t)
-assert "Mi apoderada está facultada" in t and "ACEPTO EL PODER" in t
-PODER["campos"]["afectado_vivienda"] = True
+assert "declaro que el inmueble arriba descrito no se encuentra afectado a vivienda familiar." in t and "675" not in t and not doc.pendientes(t)
+assert "Mi apoderada está facultada" in t and "ACEPTO EL PODER" in t and "Nosotros" not in t and "CANCELACIÓN" not in t
+
+# los dos cónyuges venden y cancelan la afectación a vivienda familiar
+PODER["papeles"]["poderdante"] = [dict(LUIS, estado_civil="casado"), dict(ANA, estado_civil="casado")]
+PODER["papeles"]["apoderado"] = [dict(LUIS, nombre="pedro prueba")]
+PODER["campos"]["cancelaciones"] = [{"tipo": "AFECTACIÓN A VIVIENDA FAMILIAR", "detalle": "", "escritura": "1 del 2 de enero de 2020 de la Notaría Única", "matricula": "000-12345"}]
 t = texto("poder_venta_inmueble", PODER)
-assert doc.pendientes(t) and "no se encuentra afectado" not in t
-PODER["campos"]["afectado_vivienda"] = False
+assert "PARA LA CANCELACIÓN DE AFECTACIÓN A VIVIENDA FAMILIAR Y VENTA DE UN INMUEBLE." in t
+assert "Nosotros, LUIS PRUEBA" in t and " y ANA PRUEBA, mayor de edad, de estado civil casada con sociedad conyugal vigente" in t
+assert "conferimos PODER" in t and "en nuestro nombre y representación" in t and "a nuestros intereses" in t
+assert "suscriba la escritura pública de CANCELACIÓN DE AFECTACIÓN A VIVIENDA FAMILIAR, constituida por medio de la escritura pública número 1 del 2" in t
+assert "hacemos las siguientes" in t and "declaramos que el inmueble" in t and "ya que se cancelará en la parte inicial de la escritura." in t
+assert "hayamos convenido" in t and "Que No tenemos" in t and "nos impidan" in t and "aportaremos" in t and "solicitamos se de" in t
+assert "Nuestro apoderado está facultado" in t and "como nuestro apoderado" in t
+PODER["campos"]["cancelaciones"] = [{"tipo": "PATRIMONIO DE FAMILIA INEMBARGABLE", "detalle": "a nuestro favor", "escritura": "3 de 2002", "matricula": "1"},
+                                    {"tipo": "CONDICIÓN RESOLUTORIA", "detalle": "A FAVOR DEL FOREC", "escritura": "3 de 2002", "matricula": "1"}]
+t = texto("poder_venta_inmueble", PODER)
+assert "LA CANCELACIÓN DE PATRIMONIO DE FAMILIA INEMBARGABLE, CANCELACIÓN DE CONDICIÓN RESOLUTORIA Y VENTA" in t
+assert "PATRIMONIO DE FAMILIA INEMBARGABLE a nuestro favor, constituido" in t and "CONDICIÓN RESOLUTORIA A FAVOR DEL FOREC, constituida" in t
+assert "a vivienda familiar." in t and "ya que se cancelará" not in t
+PODER["papeles"] = {"poderdante": [dict(LUIS, estado_civil="soltero")], "apoderado": [ANA]}
+PODER["campos"]["cancelaciones"] = []
 
 PODER["campos"].update(relacion_apoderado="mi hermana", autocontrato=True, copropiedad="Conjunto Prueba")
 PODER["inmuebles"] = [INMUEBLE, dict(INMUEBLE, matricula="000-99999")]
@@ -168,11 +202,26 @@ t = texto("poder_venta_inmueble", PODER)
 assert "a mi hermana la señora ANA PRUEBA" in t and "A SÍ MISMA o" in t and "enajenar estos inmuebles" in t
 assert "del CONJUNTO PRUEBA." in t and "000-99999" in t
 
-archivo, t = doc.generar("poder_compra_inmueble", dict(PODER, campos={"relacion_apoderado": "", "copropiedad": ""}))
+COMPRA = dict(PODER, campos={"lote": False, "relacion_apoderado": "", "copropiedad": ""})
+t = texto("poder_compra_inmueble", COMPRA)
 assert "NO ES PROCEDENTE AFECTAR A VIVIENDA FAMILIAR los inmuebles" in t and not doc.pendientes(t)
-PODER["papeles"]["poderdante"] = [dict(ANA, estado_civil="casado")]
-archivo, t = doc.generar("poder_compra_inmueble", dict(PODER, campos={"relacion_apoderado": "", "copropiedad": ""}))
-assert doc.pendientes(t) and "yo como compradora" not in t  # sin copropiedad no va esa manifestación
+COMPRA["papeles"] = {"poderdante": [dict(ANA, estado_civil="casado")], "apoderado": [LUIS]}
+t = texto("poder_compra_inmueble", COMPRA)
+assert doc.pendientes(t) and "yo como compradora" not in t  # casada sin datos del cónyuge; sin copropiedad no va la Ley 675
+COMPRA["papeles"]["conyuge"] = [dict(LUIS, nombre="mario prueba")]
+t = texto("poder_compra_inmueble", COMPRA)
+assert "mi estado civil es casada con sociedad conyugal vigente, con el señor MARIO PRUEBA, mayor de edad e identificado" in t
+assert "es nuestro deseo AFECTAR A VIVIENDA FAMILIAR. Manifestación que de manera expresa hago" in t and not doc.pendientes(t)
+assert t.count("C.C.") == 2, "el cónyuge no firma"
+COMPRA["papeles"] = {"poderdante": [dict(ANA, estado_civil="union"), dict(LUIS, estado_civil="union")], "apoderado": [LUIS]}
+t = texto("poder_compra_inmueble", COMPRA)
+assert "Nosotros, ANA PRUEBA, mayor de edad, de estado civil soltera con compañero permanente" in t
+assert "somos de estado civil solteros compañeros permanentes entre sí, por lo tanto, es nuestro deseo AFECTAR" in t
+assert "conferimos PODER" in t and "de nuestras facultades" in t and "a nuestro favor" in t and "Nuestro apoderado está facultado" in t
+COMPRA["campos"].update(lote=True, copropiedad="Edificio Prueba")
+t = texto("poder_compra_inmueble", COMPRA)
+assert "Manifestamos bajo la gravedad del juramento que lo que vamos a adquirir es un lote de terreno; por consiguiente, NO ES PROCEDENTE" in t
+assert "nosotros como compradores, manifestamos que nos declaramos solidariamente responsables" in t
 
 # ---------------------------------------------------------------- la app de punta a punta
 at = AppTest.from_file(str(Path(__file__).parent / "app.py"), default_timeout=60).run()
@@ -190,6 +239,11 @@ for clave, valor in {"poderdante.0.nombre": "Pedro Prueba", "poderdante.0.cedula
 at.radio(key=T + "poderdante.0.genero").set_value("M")
 at.radio(key=T + "apoderado.0.genero").set_value("F")
 at.selectbox(key=T + "poderdante.0.estado_civil").select("casado")
+at.button(key=T + "campo.cancelaciones.n.mas").click().run()
+at.button(key="generar").click().run()
+assert any("Limitación 1: falta" in e.value for e in at.error), "la limitación agregada pide sus datos"
+at.text_input(key=T + "campo.cancelaciones.0.escritura").input("123 del 15 de marzo de 2019 de la Notaría Única")
+at.text_input(key=T + "campo.cancelaciones.0.matricula").input("000-1")
 at.button(key="generar").click().run()
 assert not at.exception and not at.error, [e.value for e in at.error]
 assert "Documento listo" in at.success[0].value
@@ -201,6 +255,10 @@ at.selectbox(key=P + "gastos").select("otro").run()
 assert P + "gastos_otro" in [x.key for x in at.text_area]
 at.number_input(key=P + "precio").set_value(50_000_000).run()
 assert any("10% del precio de venta: CINCO MILLONES DE PESOS" in c.value for c in at.caption), [c.value for c in at.caption]
+assert P + "fecha_escritura" in [x.key for x in at.date_input] and P + "banco_credito" not in [x.key for x in at.text_input]
+at.checkbox(key=P + "credito").check().run()
+assert P + "fecha_escritura" not in [x.key for x in at.date_input] and P + "banco_credito" in [x.key for x in at.text_input]
+assert P + "clausula_penal" not in [x.key for x in at.number_input], "con crédito no se fija cláusula penal"
 
 for archivo in (Path(__file__).parent / "generados").glob("*PEDRO PRUEBA*"):
     archivo.unlink()

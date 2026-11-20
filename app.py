@@ -15,7 +15,7 @@ PERSONA = {"nombre": "el nombre", "cedula": "la cédula", "expedida": "el lugar 
            "domicilio": "el domicilio", "estado_civil": "el estado civil"}
 ESTADO_CIVIL = {"soltero": "Soltero(a)", "casado": "Casado(a) con sociedad conyugal vigente",
                 "casado_liquidada": "Casado(a) con sociedad conyugal disuelta y liquidada",
-                "union": "En unión marital de hecho", "divorciado": "Divorciado(a)", "viudo": "Viudo(a)"}
+                "union": "Soltero(a) con compañero(a) permanente", "divorciado": "Divorciado(a)", "viudo": "Viudo(a)"}
 INMUEBLE = {  # campo: (etiqueta, varias líneas, opcional)
     "direccion": ("Dirección o identificación del inmueble", False, False),
     "descripcion": ("Descripción: tipo, área, coeficiente (opcional)", True, True),
@@ -84,6 +84,8 @@ def personas(papel):
     n = k(papel["id"], "n")
     st.session_state.setdefault(n, papel["min"])
     st.subheader(papel["titulo"])
+    if papel.get("ayuda"):
+        st.caption(papel["ayuda"])
     for i in range(st.session_state[n]):
         clave = f"{papel['id']}.{i}"
         with st.container(border=True):
@@ -154,10 +156,23 @@ def visible(c):
     return all(st.session_state.get(k("campo", otro)) == valor for otro, valor in c.get("si", {}).items())
 
 
-def campo(c):
+def lista(c, clave):
+    """Filas que se agregan según el caso, ej. las limitaciones que se cancelan antes de vender."""
+    n = clave + ".n"
+    st.session_state.setdefault(n, 0)
+    st.markdown(f"**{c['etiqueta']}**")
+    st.caption(c.get("ayuda", ""))
+    for i in range(st.session_state[n]):
+        with st.container(border=True):
+            for sub in c["campos"]:
+                campo(sub, f"{clave}.{i}.{sub['id']}")
+    agregar_quitar(n, 0, c.get("max", 5), c["item"])
+
+
+def campo(c, clave=None):
     if not visible(c):
         return
-    clave = k("campo", c["id"])
+    clave = clave or k("campo", c["id"])
     if "defecto" in c:
         st.session_state.setdefault(clave, c["defecto"])
     etiqueta, ayuda = c["etiqueta"], c.get("ayuda")
@@ -182,6 +197,8 @@ def campo(c):
             st.caption(f"Si lo deja en 0 se usa el {p['porcentaje']}% del {base}: {doc.pesos(defecto)}")
     elif c["tipo"] == "redaccion":
         redaccion(c, clave)
+    elif c["tipo"] == "lista":
+        lista(c, clave)
 
 
 def recoger():
@@ -208,9 +225,18 @@ def recoger():
                 errores.append(f"Inmueble {i + 1}: falta {', '.join(faltan)}.")
             datos["inmuebles"].append(inmueble)
     for c in tramite["campos"]:
-        v = st.session_state.get(k("campo", c["id"])) if visible(c) else None
-        if visible(c) and not (v.strip() if isinstance(v, str) else v) and c["tipo"] != "si_no" and not c.get("opcional"):
-            errores.append(f"Falta: {c['etiqueta'].lower()}.")
+        clave = k("campo", c["id"])
+        if c["tipo"] == "lista":
+            v = [{s["id"]: st.session_state.get(f"{clave}.{i}.{s['id']}") or "" for s in c["campos"]}
+                 for i in range(st.session_state.get(clave + ".n", 0))]
+            for i, fila in enumerate(v):
+                faltan = [s["etiqueta"].lower() for s in c["campos"] if not s.get("opcional") and not fila[s["id"]].strip()]
+                if faltan:
+                    errores.append(f"{c['item'].capitalize()} {i + 1}: falta {', '.join(faltan)}.")
+        else:
+            v = st.session_state.get(clave) if visible(c) else None
+            if visible(c) and not (v.strip() if isinstance(v, str) else v) and c["tipo"] != "si_no" and not c.get("opcional"):
+                errores.append(f"Falta: {c['etiqueta'].lower()}.")
         datos["campos"][c["id"]] = v
     return datos, errores
 

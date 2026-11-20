@@ -7,7 +7,7 @@
   ],
   "campos": [
     {"id": "tipo_inmueble", "etiqueta": "Tipo de inmueble", "tipo": "opcion", "opciones": ["UNA CASA DE HABITACIÓN", "UNA CASA URBANA", "UN APARTAMENTO", "UN APARTAESTUDIO", "UNA HABITACIÓN"]},
-    {"id": "direccion_inmueble", "etiqueta": "Dirección del inmueble", "tipo": "texto", "ayuda": "Como debe quedar en el contrato. Ej: CALLE 49 # 56-65, TORRE 3, APARTAMENTO 308, CONDOMINIO CAMPESTRE ..."},
+    {"id": "direccion_inmueble", "etiqueta": "Dirección del inmueble", "tipo": "texto", "ayuda": "Como debe quedar en el contrato. Ej: CALLE 10 # 20-30, APARTAMENTO 201, CONJUNTO RESIDENCIAL LOS PINOS"},
     {"id": "ciudad", "etiqueta": "Ciudad del inmueble", "tipo": "texto", "ayuda": "Ej: Caicedonia Valle"},
     {"id": "canon", "etiqueta": "Canon mensual", "tipo": "dinero"},
     {"id": "incluye_administracion", "etiqueta": "El canon incluye la administración", "tipo": "si_no"},

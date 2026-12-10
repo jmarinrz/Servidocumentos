@@ -30,6 +30,8 @@ Cierre y vuelva a abrir `iniciar.bat`. Nunca ponga la clave en un archivo del pr
 
 Cada documento queda en la carpeta `generados/` (Word + los datos usados). Esa carpeta tiene datos de clientes: no se sube a GitHub.
 
+Los ejemplos que la oficina sube con el botón **Subir documentos de ejemplo** (barra lateral) quedan en `ejemplos_recibidos/<trámite>/<fecha>/`, con su nota. Sirven para armar los trámites que faltan; tampoco se suben a GitHub.
+
 ## Cambiar una plantilla
 
 Abra `tramites/<trámite>/plantilla.docx` en Word. El texto fijo se puede cambiar libremente. Lo que está entre `{{ }}` o `{% %}` lo llena la app: no lo borre ni le cambie letras.

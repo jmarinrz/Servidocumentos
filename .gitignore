@@ -2,5 +2,7 @@
 __pycache__/
 # documentos generados: tienen datos de clientes, no van a GitHub
 generados/
+# ejemplos que sube la oficina: también tienen datos de clientes
+ejemplos_recibidos/
 # archivos temporales de Word abiertos
 ~$*

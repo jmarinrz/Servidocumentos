@@ -2,7 +2,7 @@
 import io
 import json
 import re
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 from docx import Document
@@ -200,3 +200,29 @@ def generar(tramite_id: str, datos: dict) -> tuple[bytes, str]:
     plantilla.save(salida)
     texto = "\n".join(p.text for p in Document(io.BytesIO(salida.getvalue())).paragraphs)
     return salida.getvalue(), texto
+
+# ---------------------------------------------------------------- ejemplos que manda la oficina
+
+def _nombre_seguro(texto: str) -> str:
+    return re.sub(r'[\/:*?"<>|]', "", texto).strip(" .") or "sin nombre"
+
+
+def guardar_ejemplos(destino: Path, tramite: str, archivos: list[tuple[str, bytes]], nota: str = "") -> Path:
+    """Guarda documentos de ejemplo de un trámite en destino/<trámite>/<fecha y hora>/; devuelve esa carpeta."""
+    carpeta = destino / _nombre_seguro(tramite) / f"{datetime.now():%Y-%m-%d %H%M%S}"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    for nombre, datos in archivos:
+        ruta = carpeta / _nombre_seguro(Path(nombre).name)  # .name descarta rutas como ../../
+        while ruta.exists():  # dos archivos con el mismo nombre en una misma subida
+            ruta = ruta.with_stem(ruta.stem + "_")
+        ruta.write_bytes(datos)
+    if nota.strip():
+        (carpeta / "nota.txt").write_text(nota.strip(), encoding="utf-8")
+    return carpeta
+
+
+def ejemplos_recibidos(destino: Path) -> dict[str, int]:
+    """Cuántos documentos de ejemplo hay por trámite (sin contar las notas)."""
+    if not destino.exists():
+        return {}
+    return {t.name: sum(1 for f in t.rglob("*") if f.is_file() and f.name != "nota.txt") for t in sorted(destino.iterdir()) if t.is_dir()}

@@ -1,0 +1,30 @@
+# Colores del banner de Servidocumentos & Asesorías.
+[theme]
+base = "light"
+# rojo de la marca oscurecido: el texto blanco de los botones necesita contraste 4.5:1 (el rojo original da 4.1)
+primaryColor = "#C8282E"
+backgroundColor = "#F7F5F4"
+secondaryBackgroundColor = "#EFEBE9"
+textColor = "#201E1F"
+borderColor = "#E3DDDA"
+showWidgetBorder = true
+font = "Barlow:https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap, sans-serif"
+headingFontWeights = [700, 700, 600, 600, 600, 600]
+baseRadius = "0.6rem"
+
+[theme.sidebar]
+backgroundColor = "#201E1F"
+secondaryBackgroundColor = "#2C292A"
+textColor = "#F4F1F0"
+primaryColor = "#EC3237"
+borderColor = "#3A3637"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+# cédulas y certificados pesan pocos MB; el aviso del cuadro de carga muestra este límite
+maxUploadSize = 20

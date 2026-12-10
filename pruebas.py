@@ -2,6 +2,7 @@
 import base64
 import io
 import json
+import tempfile
 from datetime import date
 from pathlib import Path
 
@@ -223,12 +224,25 @@ t = texto("poder_compra_inmueble", COMPRA)
 assert "Manifestamos bajo la gravedad del juramento que lo que vamos a adquirir es un lote de terreno; por consiguiente, NO ES PROCEDENTE" in t
 assert "nosotros como compradores, manifestamos que nos declaramos solidariamente responsables" in t
 
+# ---------------------------------------------------------------- ejemplos que sube la oficina
+with tempfile.TemporaryDirectory() as tmp:
+    carpeta = doc.guardar_ejemplos(Path(tmp), "Cartas: laborales", [("../../fuera.docx", b"1"), ("a.pdf", b"2"), ("a.pdf", b"3")], " es el modelo nuevo ")
+    assert carpeta.parent == Path(tmp) / "Cartas laborales", carpeta
+    assert sorted(f.name for f in carpeta.iterdir()) == ["a.pdf", "a_.pdf", "fuera.docx", "nota.txt"], "nada sale de la carpeta ni se sobrescribe"
+    assert (carpeta / "nota.txt").read_text(encoding="utf-8") == "es el modelo nuevo"
+    assert doc.ejemplos_recibidos(Path(tmp)) == {"Cartas laborales": 3}
+assert doc.ejemplos_recibidos(Path("no-existe")) == {}
+
 # ---------------------------------------------------------------- la app de punta a punta
 at = AppTest.from_file(str(Path(__file__).parent / "app.py"), default_timeout=60).run()
 assert not at.exception, at.exception
-at.selectbox(key="tramite").select("poder_venta_inmueble").run()
+at.button(key="ejemplos").click().run()
+assert not at.exception, at.exception
+assert "ejemplos.tramite" in [x.key for x in at.selectbox], "abre la ventana para subir ejemplos"
+at.radio(key="tramite").set_value("poder_venta_inmueble").run()
 at.button(key="generar").click().run()
-assert len(at.error) >= 3, "debería pedir los datos que faltan"
+assert at.error and "faltan" in at.error[0].value, "no genera si faltan datos"
+assert any("Poderdante (quien vende) 1: falta el nombre" in m.value for m in at.markdown), "lista lo que falta"
 
 T = "poder_venta_inmueble."
 for clave, valor in {"poderdante.0.nombre": "Pedro Prueba", "poderdante.0.cedula": "12.345.678", "poderdante.0.expedida": "Armenia Quindío",
@@ -241,14 +255,14 @@ at.radio(key=T + "apoderado.0.genero").set_value("F")
 at.selectbox(key=T + "poderdante.0.estado_civil").select("casado")
 at.button(key=T + "campo.cancelaciones.n.mas").click().run()
 at.button(key="generar").click().run()
-assert any("Limitación 1: falta" in e.value for e in at.error), "la limitación agregada pide sus datos"
+assert any("Limitación 1: falta" in m.value for m in at.markdown), "la limitación agregada pide sus datos"
 at.text_input(key=T + "campo.cancelaciones.0.escritura").input("123 del 15 de marzo de 2019 de la Notaría Única")
 at.text_input(key=T + "campo.cancelaciones.0.matricula").input("000-1")
 at.button(key="generar").click().run()
 assert not at.exception and not at.error, [e.value for e in at.error]
 assert "Documento listo" in at.success[0].value
 
-at.selectbox(key="tramite").select("promesa_compraventa_inmueble").run()
+at.radio(key="tramite").set_value("promesa_compraventa_inmueble").run()
 P = "promesa_compraventa_inmueble.campo."
 assert P + "gastos_otro" not in [x.key for x in at.text_area], "solo aparece si los gastos son 'otro'"
 at.selectbox(key=P + "gastos").select("otro").run()
